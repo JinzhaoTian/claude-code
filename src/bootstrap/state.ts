@@ -497,6 +497,10 @@ export function getSessionProjectDir(): string | null {
   return STATE.sessionProjectDir
 }
 
+export function isReplBridgeActive(): boolean {
+  return Boolean((STATE as { replBridgeActive?: boolean }).replBridgeActive)
+}
+
 export function getOriginalCwd(): string {
   return STATE.originalCwd
 }
@@ -1755,4 +1759,3 @@ export function getPromptId(): string | null {
 export function setPromptId(id: string | null): void {
   STATE.promptId = id
 }
-

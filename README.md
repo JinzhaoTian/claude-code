@@ -30,6 +30,30 @@ This repository contains the leaked `src/` directory.
 
 ---
 
+## Build Setup (Bun)
+
+This repo now includes a basic Bun build scaffold so it can be compiled from source:
+
+```bash
+bun install
+bun run build
+```
+
+Useful scripts:
+
+- `bun run build` - build CLI entrypoints into `dist/`
+- `bun run typecheck` - run TypeScript type checking
+- `bun run dev` - run CLI entrypoint directly
+- `bun run mcp` - run MCP entrypoint directly
+
+Notes:
+
+- Build performs source-level transpilation into `dist/src` (not a single-file bundle).
+- Several private/native dependencies are marked as optional in `package.json`.
+- `MACRO.*` defaults are injected by `scripts/build.ts` when source files reference them.
+
+---
+
 ## Directory Structure
 
 ```

@@ -1,12 +1,30 @@
-import {
-  ColorDiff,
-  ColorFile,
-  getSyntaxTheme as nativeGetSyntaxTheme,
-  type SyntaxTheme,
-} from 'color-diff-napi'
 import { isEnvDefinedFalsy } from '../../utils/envUtils.js'
 
-export type ColorModuleUnavailableReason = 'env'
+type ColorDiffModule = {
+  ColorDiff: unknown
+  ColorFile: unknown
+  getSyntaxTheme: (themeName: string) => unknown
+}
+
+export type SyntaxTheme = unknown
+export type ColorModuleUnavailableReason = 'env' | 'missing'
+
+let cachedColorDiffModule: ColorDiffModule | null | undefined
+
+function loadColorDiffModule(): ColorDiffModule | null {
+  if (cachedColorDiffModule !== undefined) {
+    return cachedColorDiffModule
+  }
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require('color-diff-napi') as ColorDiffModule
+    cachedColorDiffModule = mod
+    return mod
+  } catch {
+    cachedColorDiffModule = null
+    return null
+  }
+}
 
 /**
  * Returns a static reason why the color-diff module is unavailable, or null if available.
@@ -19,19 +37,25 @@ export function getColorModuleUnavailableReason(): ColorModuleUnavailableReason 
   if (isEnvDefinedFalsy(process.env.CLAUDE_CODE_SYNTAX_HIGHLIGHT)) {
     return 'env'
   }
+  if (!loadColorDiffModule()) {
+    return 'missing'
+  }
   return null
 }
 
-export function expectColorDiff(): typeof ColorDiff | null {
-  return getColorModuleUnavailableReason() === null ? ColorDiff : null
+export function expectColorDiff(): unknown | null {
+  const mod = loadColorDiffModule()
+  return getColorModuleUnavailableReason() === null ? mod?.ColorDiff ?? null : null
 }
 
-export function expectColorFile(): typeof ColorFile | null {
-  return getColorModuleUnavailableReason() === null ? ColorFile : null
+export function expectColorFile(): unknown | null {
+  const mod = loadColorDiffModule()
+  return getColorModuleUnavailableReason() === null ? mod?.ColorFile ?? null : null
 }
 
 export function getSyntaxTheme(themeName: string): SyntaxTheme | null {
+  const mod = loadColorDiffModule()
   return getColorModuleUnavailableReason() === null
-    ? nativeGetSyntaxTheme(themeName)
+    ? (mod?.getSyntaxTheme(themeName) as SyntaxTheme)
     : null
 }

@@ -1,9 +1,22 @@
-import { BROWSER_TOOLS } from '@ant/claude-for-chrome-mcp'
 import { BASE_CHROME_PROMPT } from '../../utils/claudeInChrome/prompt.js'
 import { shouldAutoEnableClaudeInChrome } from '../../utils/claudeInChrome/setup.js'
 import { registerBundledSkill } from '../bundledSkills.js'
 
-const CLAUDE_IN_CHROME_MCP_TOOLS = BROWSER_TOOLS.map(
+type BrowserTool = { name: string }
+
+function getBrowserTools(): BrowserTool[] {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require('@ant/claude-for-chrome-mcp') as {
+      BROWSER_TOOLS?: BrowserTool[]
+    }
+    return mod.BROWSER_TOOLS ?? []
+  } catch {
+    return []
+  }
+}
+
+const CLAUDE_IN_CHROME_MCP_TOOLS = getBrowserTools().map(
   tool => `mcp__claude-in-chrome__${tool.name}`,
 )
 
